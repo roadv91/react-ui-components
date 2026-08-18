@@ -9,7 +9,8 @@
   cursor: pointer;
   text-align: left;
 
-  &:hover {
+  &:hover,
+  &.highlighted {
     background-color: var(--semantic-menu-item-bg-hover);
     border-bottom-color: var(--semantic-menu-item-border-hover);
 
