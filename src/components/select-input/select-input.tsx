@@ -14,6 +14,15 @@ export interface SelectInputProps extends FormFieldBaseProps {
   placeholder?: string
 }
 
+/** DOM id of an option — referenced by the trigger's `aria-activedescendant`. */
+const getOptionId = (inputId: string, index: number) => `${inputId}-option-${index}`
+
+/**
+ * Custom single-select dropdown. Uses the ARIA combobox + listbox pattern instead of a native
+ * `<select>` so options can be styled to match `MenuItem`.
+ *
+ * @param props - {@link SelectInputProps}
+ */
 export const SelectInput: FC<SelectInputProps> = ({
   id,
   value,
@@ -52,6 +61,12 @@ export const SelectInput: FC<SelectInputProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
+  // Side effect: scrolls the listbox so the keyboard-highlighted option stays visible
+  useEffect(() => {
+    if (!isOpen || highlightedIndex < 0) return
+    document.getElementById(getOptionId(id, highlightedIndex))?.scrollIntoView({ block: 'nearest' })
+  }, [isOpen, highlightedIndex, id])
+
   const openDropdown = () => {
     const selectedIndex = options.findIndex(o => o.value === currentValue)
     setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0)
@@ -87,6 +102,14 @@ export const SelectInput: FC<SelectInputProps> = ({
         e.preventDefault()
         setHighlightedIndex(prev => Math.max(prev - 1, 0))
         break
+      case 'Home':
+        e.preventDefault()
+        setHighlightedIndex(0)
+        break
+      case 'End':
+        e.preventDefault()
+        setHighlightedIndex(options.length - 1)
+        break
       case 'Enter':
       case ' ':
         e.preventDefault()
@@ -98,8 +121,6 @@ export const SelectInput: FC<SelectInputProps> = ({
         break
     }
   }
-
-  const getOptionId = (index: number) => `${id}-option-${index}`
 
   const triggerClassNames = [
     styles['trigger'],
@@ -129,7 +150,7 @@ export const SelectInput: FC<SelectInputProps> = ({
             aria-haspopup="listbox"
             aria-expanded={isOpen}
             aria-controls={listboxId}
-            aria-activedescendant={isOpen && highlightedIndex >= 0 ? getOptionId(highlightedIndex) : undefined}
+            aria-activedescendant={isOpen && highlightedIndex >= 0 ? getOptionId(id, highlightedIndex) : undefined}
             aria-required={required || undefined}
             aria-invalid={!!errorMessage || undefined}
             aria-describedby={getAriaDescribedBy(id, errorMessage, description)}
@@ -157,16 +178,17 @@ export const SelectInput: FC<SelectInputProps> = ({
               className={styles['listbox']}
             >
               {options.map((option, index) => (
-                <MenuItem
-                  key={option.id}
-                  id={getOptionId(index)}
-                  label={option.label}
-                  value={option.value}
-                  selected={currentValue === option.value}
-                  highlighted={index === highlightedIndex}
-                  role="option"
-                  onClick={() => handleSelect(option.value)}
-                />
+                <li key={option.id} role="presentation">
+                  <MenuItem
+                    id={getOptionId(id, index)}
+                    label={option.label}
+                    value={option.value}
+                    selected={currentValue === option.value}
+                    highlighted={index === highlightedIndex}
+                    role="option"
+                    onClick={() => handleSelect(option.value)}
+                  />
+                </li>
               ))}
             </ul>
           )}
