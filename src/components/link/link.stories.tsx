@@ -4,6 +4,14 @@ import { Link } from './link'
 const meta = {
   title: 'Actions/Link',
   component: Link,
+  parameters: {
+    docs: {
+      description: {
+        // Replaces the JSDoc description on the Docs page: Storybook can't render JSDoc {@link} tags
+        component: 'Navigational link that renders an `<a>` element. Use [LinkButton](?path=/docs/actions-link-button--docs) instead when the action triggers behavior rather than navigating to a URL.',
+      },
+    },
+  },
   args: {
     children: 'Learn more',
     href: '#',

@@ -7,8 +7,12 @@ const meta = {
   component: Menu,
   args: {
     options: [
-      { label: 'Home', value: 'home' },
-      { label: 'About', value: 'about' },
+      { label: 'Dashboard', value: 'dashboard' },
+      { label: 'Profile', value: 'profile' },
+      { label: 'Settings', value: 'settings' },
+      { label: 'Notifications', value: 'notifications' },
+      { label: 'Help', value: 'help' },
+      { label: 'Sign Out', value: 'sign-out' },
     ],
   },
 } satisfies Meta<typeof Menu>
@@ -16,17 +20,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const FewItems: Story = {}
+export const Default: Story = {}
 
-export const ManyItems: Story = {
+export const FewItems: Story = {
   args: {
     options: [
-      { label: 'Dashboard', value: 'dashboard' },
-      { label: 'Profile', value: 'profile' },
-      { label: 'Settings', value: 'settings' },
-      { label: 'Notifications', value: 'notifications' },
-      { label: 'Help', value: 'help' },
-      { label: 'Sign Out', value: 'sign-out' },
+      { label: 'Home', value: 'home' },
+      { label: 'About', value: 'about' },
     ],
   },
 }
