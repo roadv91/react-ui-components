@@ -1,0 +1,49 @@
+.pill {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px; // Figma's 6px / 12px minus the 1px border (Figma draws borders inside the frame)
+  border: 1px solid var(--semantic-pill-neutral-border);
+  border-radius: 12px;
+  background-color: var(--semantic-pill-neutral-bg);
+  color: var(--semantic-pill-neutral-text);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+
+  // Figma uses less padding on the right when the dismiss button is shown
+  &:has(.dismiss) {
+    padding-right: 9px;
+  }
+}
+
+.label {
+  overflow: hidden;
+  line-height: 1; // Figma trims the text box to the cap height, giving a 24px tall pill
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The icon is 12px, but the button's hit area is 24×24px (WCAG 2.5.8).
+// Negative margins stop the larger hit area from growing the pill.
+.dismiss {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--semantic-button-focus-ring);
+    outline-offset: -2px;
+  }
+}
