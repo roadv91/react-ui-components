@@ -20,6 +20,7 @@ export const NumberInput: FC<NumberInputProps> = ({
   className,
   disabled = false,
   label,
+  hideLabel,
   required = false,
   showRequiredIndicator = true,
   description,
@@ -71,6 +72,7 @@ export const NumberInput: FC<NumberInputProps> = ({
     <BaseInputWrapper
       inputId={id}
       label={label}
+      hideLabel={hideLabel}
       required={required}
       showRequiredIndicator={showRequiredIndicator}
       description={description}
