@@ -1,51 +1,44 @@
-import type { StoryDefault, Story } from '@ladle/react'
-import { Icon, type IconProps, type IconName } from './icon'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Icon, type IconName } from './icon'
+import { iconComponentsMap } from './features/icon-components-map'
 
-export default {
-  title: 'Icon'
-} satisfies StoryDefault
+const allIconNames = Object.keys(iconComponentsMap) as IconName[]
 
-export const Adaptive: Story<IconProps> = (props) => <Icon {...props} />
-
-Adaptive.args = {
-  name: 'Info',
-  size: 24,
-  color: 'black',
-  decorative: true,
-}
-
-Adaptive.argTypes = {
-  name: {
-    control: { type: 'select' },
-    options: [
-      'ChevronDown', 'ChevronLeft', 'ChevronRight',
-      'Dismiss', 'Error', 'EyeClosed', 'EyeOpen',
-      'Info', 'Success', 'Warning',
-    ] satisfies IconName[],
+const meta = {
+  title: 'Foundations/Icon',
+  component: Icon,
+  args: {
+    name: 'Info',
+    size: 24,
+    color: 'black',
+    decorative: true,
   },
-  size: { control: { type: 'number' } },
-  color: { control: { type: 'color' } },
-  decorative: { control: { type: 'boolean' } },
-}
+  argTypes: {
+    name: { control: 'select', options: allIconNames },
+    size: { control: 'number' },
+    color: { control: 'color' },
+  },
+} satisfies Meta<typeof Icon>
 
-const allIcons: IconName[] = [
-  'ChevronDown', 'ChevronLeft', 'ChevronRight',
-  'Dismiss', 'Error', 'EyeClosed', 'EyeOpen',
-  'Info', 'Success', 'Warning',
-]
+export default meta
+type Story = StoryObj<typeof meta>
 
-export const AllIcons: Story = () => (
-  <div style={{ padding: '32px', fontFamily: 'Open Sans, sans-serif' }}>
-    <h2 style={{ margin: '0 0 24px', fontSize: '20px', fontWeight: 600, color: '#262626' }}>
-      All Icons
-    </h2>
-    <div style={{
+export const Playground: Story = {}
+
+export const AllIcons: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <ul style={{
       display: 'grid',
       gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
       gap: '16px',
+      listStyle: 'none',
+      margin: 0,
+      padding: 0,
+      fontFamily: 'Open Sans, sans-serif',
     }}>
-      {allIcons.map((name) => (
-        <div
+      {allIconNames.map(name => (
+        <li
           key={name}
           style={{
             display: 'flex',
@@ -59,11 +52,9 @@ export const AllIcons: Story = () => (
           }}
         >
           <Icon name={name} size={24} />
-          <span style={{ fontSize: '14px', color: '#262626', textAlign: 'center', lineHeight: 1.4 }}>
-            {name}
-          </span>
-        </div>
+          <span style={{ fontSize: '14px', color: '#262626' }}>{name}</span>
+        </li>
       ))}
-    </div>
-  </div>
-)
+    </ul>
+  ),
+}

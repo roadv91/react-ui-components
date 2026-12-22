@@ -1,8 +1,8 @@
 import type { FC } from "react"
 import { iconComponentsMap } from './features/icon-components-map'
 
-export type IconName = 'ChevronDown' | 'ChevronLeft' | 'ChevronRight' | 'Dismiss' | 'Error' 
-  | 'EyeClosed' | 'EyeOpen' | 'Info' | 'Success' | 'Warning'
+export type IconName = 'ArrowLeft' | 'ChevronDown' | 'ChevronLeft' | 'ChevronRight' | 'Dismiss' | 'Error'
+  | 'EyeClosed' | 'EyeOpen' | 'House' | 'Info' | 'Invoice' | 'Success' | 'Trash' | 'UsersThree' | 'Warning'
 
 export interface IconProps {
   name: IconName
