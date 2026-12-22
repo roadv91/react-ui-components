@@ -3,3 +3,4 @@ dist
 .vscode
 CLAUDE.md
 /tokens
+storybook-static

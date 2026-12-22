@@ -7,9 +7,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "build:tokens": "node scripts/build-tokens.js", 
+    "build:tokens": "node scripts/build-tokens.js",
     "ladle": "ladle serve",
-    "build:ladle": "ladle build"
+    "build:ladle": "ladle build",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build"
   },
   "repository": {
     "type": "git",
@@ -22,7 +24,9 @@
   "exports": {
     ".": "./dist/index.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "bugs": {
     "url": "https://github.com/roadv91/react-ui-components/issues"
   },
@@ -34,6 +38,9 @@
   "devDependencies": {
     "@eslint/js": "^9.39.4",
     "@ladle/react": "^5.1.1",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
@@ -42,6 +49,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^15.15.0",
     "sass-embedded": "^1.99.0",
+    "storybook": "^11.0.7",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.0",
     "vite": "^8.0.3"
