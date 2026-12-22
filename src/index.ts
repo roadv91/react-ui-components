@@ -3,6 +3,7 @@ import './styles/tokens.scss'
 import './styles/breakpoints.scss'
 
 // Components
+export { AddPeopleToItem, type AddPeopleToItemProps } from '@/components/add-people-to-item/add-people-to-item'
 export { Alert, type AlertProps } from '@/components/alert/alert'
 export { Button, type ButtonProps } from '@/components/button/button'
 export { Icon, type IconProps } from '@/components/icon/icon'

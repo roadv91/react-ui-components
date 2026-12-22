@@ -11,6 +11,8 @@ export interface DropdownFieldProps {
   id: string
   /** Label text rendered above the trigger. */
   label?: string
+  /** Hides the label visually but keeps it for screen readers. */
+  hideLabel?: boolean
   /** Marks the field as required (ARIA). */
   required?: boolean
   /** Shows the required asterisk next to the label. */
@@ -50,6 +52,7 @@ export interface DropdownFieldProps {
 export const DropdownField: FC<DropdownFieldProps> = ({
   id,
   label,
+  hideLabel,
   required = false,
   showRequiredIndicator = true,
   description,
@@ -101,6 +104,7 @@ export const DropdownField: FC<DropdownFieldProps> = ({
       <BaseInputWrapper
         inputId={id}
         label={label}
+        hideLabel={hideLabel}
         required={required}
         showRequiredIndicator={showRequiredIndicator}
         description={description}
