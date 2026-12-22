@@ -1,0 +1,85 @@
+@use '../../../shared/styles/input-field' as *;
+
+// Wraps the trigger + dropdown so the dropdown can be absolutely positioned below the trigger
+.trigger-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+// The select trigger — styled to match text inputs but rendered as a <button>
+.trigger {
+  @include input-field-base;
+  position: relative;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+
+  &.md {
+    @include input-field-md;
+    padding-right: var(--semantic-input-icon-area-md);
+  }
+
+  &.sm {
+    @include input-field-sm;
+    padding-right: var(--semantic-input-icon-area-sm);
+  }
+
+  @include input-field-states;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Text area inside the trigger — grows to fill space, truncates if too long.
+.trigger-text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// When no option is selected, override the inherited text color to look like a placeholder
+.trigger.placeholder {
+  color: var(--semantic-input-placeholder);
+}
+
+// Chevron icon area — fixed width reserved at the right of the trigger
+.chevron {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--semantic-input-icon);
+  pointer-events: none;
+
+  .trigger.md & {
+    width: var(--semantic-input-icon-area-md);
+  }
+
+  .trigger.sm & {
+    width: var(--semantic-input-icon-area-sm);
+  }
+}
+
+// Dropdown list
+.listbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--semantic-menu-item-bg-default);
+  border: 1px solid var(--semantic-input-border-default-md);
+  border-radius: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
