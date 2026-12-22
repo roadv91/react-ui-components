@@ -1,0 +1,4 @@
+// Only exists to catch focus leaving the field; `display: contents` keeps it out of the layout
+.form-input {
+  display: contents;
+}

@@ -5,6 +5,7 @@ import './styles/breakpoints.scss'
 // Components
 export { Alert, type AlertProps } from '@/components/alert/alert'
 export { Button, type ButtonProps } from '@/components/button/button'
+export { FormInput, type FormInputProps } from '@/components/form-input/form-input'
 export { Icon, type IconProps } from '@/components/icon/icon'
 export { Link, type LinkProps } from '@/components/link/link'
 export { LinkButton, type LinkButtonProps } from '@/components/link-button/link-button'
