@@ -1,0 +1,60 @@
+.icon-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  transition: color 150ms ease-in-out;
+
+  &:focus-visible {
+    outline: 2px solid var(--semantic-button-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    color: var(--semantic-text-secondary);
+    cursor: not-allowed;
+  }
+}
+
+// Size styles — hit area = icon size + padding on each side
+.lg {
+  width: 48px; // 40px icon + 4px padding
+  height: 48px;
+  padding: 4px;
+}
+
+.sm {
+  width: 28px; // 24px icon + 2px padding
+  height: 28px;
+  padding: 2px;
+}
+
+// Variant styles
+.default {
+  color: var(--semantic-line-default);
+
+  &:hover:not(:disabled) {
+    color: var(--semantic-line-hover);
+  }
+
+  &:active:not(:disabled) {
+    color: var(--semantic-line-active);
+  }
+}
+
+.destructive {
+  color: var(--semantic-icon-destructive-default);
+
+  &:hover:not(:disabled) {
+    color: var(--semantic-icon-destructive-hover);
+  }
+
+  &:active:not(:disabled) {
+    color: var(--semantic-icon-destructive-active);
+  }
+}
