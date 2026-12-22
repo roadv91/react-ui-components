@@ -26,7 +26,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 
 export const PrimaryMd: Story = { args: { variant: 'primary', size: 'md' } }
 export const PrimaryMdDisabled: Story = { args: { variant: 'primary', size: 'md', disabled: true } }

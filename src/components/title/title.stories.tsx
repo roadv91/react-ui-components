@@ -24,7 +24,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 export const BothCenter: Story = { args: { align: 'center' } }
 export const BothLeft: Story = { args: { align: 'left' } }
 export const TitleCenterDescriptionLeft: Story = { args: { align: 'center', descriptionAlign: 'left' } }

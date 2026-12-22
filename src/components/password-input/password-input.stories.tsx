@@ -8,7 +8,7 @@ const meta = {
   title: 'Inputs/Password Input',
   component: PasswordInput,
   args: {
-    id: 'password-input-playground',
+    id: 'password-input-default',
     label: 'Password',
     placeholder: 'Enter password',
     description: 'Helper description',
@@ -28,7 +28,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {
+export const Default: Story = {
   decorators: [singleInputDecorator],
 }
 

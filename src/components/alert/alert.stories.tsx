@@ -33,7 +33,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 
 const alertTypes = ['info', 'warning', 'error', 'success'] as const
 const exampleLink = { children: 'Link', href: '#' }

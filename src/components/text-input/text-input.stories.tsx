@@ -8,7 +8,7 @@ const meta = {
   title: 'Inputs/Text Input',
   component: TextInput,
   args: {
-    id: 'text-input-playground',
+    id: 'text-input-default',
     label: 'Label',
     placeholder: 'Placeholder',
     description: 'Helper description',
@@ -27,7 +27,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {
+export const Default: Story = {
   decorators: [singleInputDecorator],
 }
 

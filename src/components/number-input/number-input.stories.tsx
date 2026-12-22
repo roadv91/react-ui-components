@@ -8,7 +8,7 @@ const meta = {
   title: 'Inputs/Number Input',
   component: NumberInput,
   args: {
-    id: 'number-input-playground',
+    id: 'number-input-default',
     label: 'Label',
     placeholder: 'Placeholder',
     description: 'Helper description',
@@ -29,7 +29,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {
+export const Default: Story = {
   decorators: [singleInputDecorator],
 }
 
