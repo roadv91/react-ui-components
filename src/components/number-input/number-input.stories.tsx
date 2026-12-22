@@ -1,87 +1,51 @@
-import type { StoryDefault, Story } from '@ladle/react'
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { NumberInput, type NumberInputProps } from './number-input'
+import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
 
-export default {
-  title: 'Number Input'
-} satisfies StoryDefault
+const singleInputDecorator: Decorator = Story => <div style={{ width: '240px' }}><Story /></div>
 
-type Args = Omit<NumberInputProps, 'id'>
+const meta = {
+  title: 'Inputs/Number Input',
+  component: NumberInput,
+  args: {
+    id: 'number-input-playground',
+    label: 'Label',
+    placeholder: 'Placeholder',
+    description: 'Helper description',
+    errorMessage: '',
+    required: false,
+    showRequiredIndicator: true,
+    disabled: false,
+    size: 'md',
+    allowNegative: true,
+  },
+  argTypes: {
+    size: { control: 'inline-radio', options: ['md', 'sm'] },
+    maxDecimals: { control: 'number' },
+    onChange: { action: 'changed' },
+  },
+} satisfies Meta<typeof NumberInput>
 
-export const Adaptive: Story<Args> = (props) => (
-  <div style={{ width: '240px' }}>
-    <NumberInput id="adaptive-input" {...props} />
-  </div>
-)
+export default meta
+type Story = StoryObj<typeof meta>
 
-Adaptive.args = {
-  label: 'Label',
-  placeholder: 'Placeholder',
-  description: 'Helper description',
-  errorMessage: '',
-  required: false,
-  showRequiredIndicator: true,
-  disabled: false,
-  size: 'md',
-  allowNegative: true,
+export const Playground: Story = {
+  decorators: [singleInputDecorator],
 }
 
-Adaptive.argTypes = {
-  size: { control: { type: 'select' }, options: ['md', 'sm'] },
-  label: { control: { type: 'text' } },
-  placeholder: { control: { type: 'text' } },
-  description: { control: { type: 'text' } },
-  errorMessage: { control: { type: 'text' } },
-  required: { control: { type: 'boolean' } },
-  showRequiredIndicator: { control: { type: 'boolean' } },
-  disabled: { control: { type: 'boolean' } },
-  allowNegative: { control: { type: 'boolean' } },
-  maxDecimals: { control: { type: 'number' } },
+const numberInputStates: InputStateExample<NumberInputProps>[] = [
+  { key: 'default', heading: 'Default', props: { placeholder: '0', description: 'Helper description' } },
+  { key: 'required', heading: 'Required', props: { placeholder: '0', description: 'Helper description', required: true } },
+  { key: 'error', heading: 'Error', props: { placeholder: '0', errorMessage: 'This field is required' } },
+  { key: 'disabled', heading: 'Disabled', props: { initialValue: '42', description: 'Helper description', disabled: true } },
+]
+
+export const AllStates: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <InputStatesGrid
+      states={numberInputStates}
+      renderInput={(inputId, size, stateProps) => <NumberInput id={inputId} size={size} label="Label" {...stateProps} />}
+    />
+  ),
 }
-
-const cellStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '4px' }
-const labelStyle: React.CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: '#8f8f8f', textTransform: 'uppercase', letterSpacing: '0.05em' }
-
-export const AllStates: Story = () => (
-  <div style={{ padding: '32px', fontFamily: 'Open Sans, sans-serif' }}>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: '32px', alignItems: 'start' }}>
-      <span style={labelStyle}>Default</span>
-      <span style={labelStyle}>Required</span>
-      <span style={labelStyle}>Error</span>
-      <span style={labelStyle}>Disabled</span>
-
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <NumberInput id="md-default" size="md" label="Label" placeholder="0" description="Helper description" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <NumberInput id="md-required" size="md" label="Label" placeholder="0" description="Helper description" required />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <NumberInput id="md-error" size="md" label="Label" placeholder="0" errorMessage="This field is required" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <NumberInput id="md-disabled" size="md" label="Label" initialValue="42" description="Helper description" disabled />
-      </div>
-
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <NumberInput id="sm-default" size="sm" label="Label" placeholder="0" description="Helper description" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <NumberInput id="sm-required" size="sm" label="Label" placeholder="0" description="Helper description" required />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <NumberInput id="sm-error" size="sm" label="Label" placeholder="0" errorMessage="This field is required" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <NumberInput id="sm-disabled" size="sm" label="Label" initialValue="42" description="Helper description" disabled />
-      </div>
-    </div>
-  </div>
-)

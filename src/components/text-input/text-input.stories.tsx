@@ -1,84 +1,49 @@
-import type { StoryDefault, Story } from '@ladle/react'
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 import { TextInput, type TextInputProps } from './text-input'
+import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
 
-export default {
-  title: 'Text Input'
-} satisfies StoryDefault
+const singleInputDecorator: Decorator = Story => <div style={{ width: '240px' }}><Story /></div>
 
-type Args = Omit<TextInputProps, 'id'>
+const meta = {
+  title: 'Inputs/Text Input',
+  component: TextInput,
+  args: {
+    id: 'text-input-playground',
+    label: 'Label',
+    placeholder: 'Placeholder',
+    description: 'Helper description',
+    errorMessage: '',
+    required: false,
+    showRequiredIndicator: true,
+    disabled: false,
+    size: 'md',
+  },
+  argTypes: {
+    size: { control: 'inline-radio', options: ['md', 'sm'] },
+    onChange: { action: 'changed' },
+  },
+} satisfies Meta<typeof TextInput>
 
-export const Adaptive: Story<Args> = (props) => (
-  <div style={{ width: '240px' }}>
-    <TextInput id="adaptive-input" {...props} />
-  </div>
-)
+export default meta
+type Story = StoryObj<typeof meta>
 
-Adaptive.args = {
-  label: 'Label',
-  placeholder: 'Placeholder',
-  description: 'Helper description',
-  errorMessage: '',
-  required: false,
-  showRequiredIndicator: true,
-  disabled: false,
-  size: 'md',
+export const Playground: Story = {
+  decorators: [singleInputDecorator],
 }
 
-Adaptive.argTypes = {
-  size: { control: { type: 'select' }, options: ['md', 'sm'] },
-  label: { control: { type: 'text' } },
-  placeholder: { control: { type: 'text' } },
-  description: { control: { type: 'text' } },
-  errorMessage: { control: { type: 'text' } },
-  required: { control: { type: 'boolean' } },
-  showRequiredIndicator: { control: { type: 'boolean' } },
-  disabled: { control: { type: 'boolean' } },
+const textInputStates: InputStateExample<TextInputProps>[] = [
+  { key: 'default', heading: 'Default', props: { placeholder: 'Placeholder', description: 'Helper description' } },
+  { key: 'required', heading: 'Required', props: { placeholder: 'Placeholder', description: 'Helper description', required: true } },
+  { key: 'error', heading: 'Error', props: { placeholder: 'Placeholder', errorMessage: 'This field is required' } },
+  { key: 'disabled', heading: 'Disabled', props: { initialValue: 'Disabled value', description: 'Helper description', disabled: true } },
+]
+
+export const AllStates: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <InputStatesGrid
+      states={textInputStates}
+      renderInput={(inputId, size, stateProps) => <TextInput id={inputId} size={size} label="Label" {...stateProps} />}
+    />
+  ),
 }
-
-const cellStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '4px' }
-const labelStyle: React.CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: '#8f8f8f', textTransform: 'uppercase', letterSpacing: '0.05em' }
-
-export const AllStates: Story = () => (
-  <div style={{ padding: '32px', fontFamily: 'Open Sans, sans-serif' }}>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 240px)', gap: '32px', alignItems: 'start' }}>
-      <span style={labelStyle}>Default</span>
-      <span style={labelStyle}>Required</span>
-      <span style={labelStyle}>Error</span>
-      <span style={labelStyle}>Disabled</span>
-
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <TextInput id="md-default" size="md" label="Label" placeholder="Placeholder" description="Helper description" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <TextInput id="md-required" size="md" label="Label" placeholder="Placeholder" description="Helper description" required />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <TextInput id="md-error" size="md" label="Label" placeholder="Placeholder" errorMessage="This field is required" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>MD</span>
-        <TextInput id="md-disabled" size="md" label="Label" initialValue="Disabled value" description="Helper description" disabled />
-      </div>
-
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <TextInput id="sm-default" size="sm" label="Label" placeholder="Placeholder" description="Helper description" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <TextInput id="sm-required" size="sm" label="Label" placeholder="Placeholder" description="Helper description" required />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <TextInput id="sm-error" size="sm" label="Label" placeholder="Placeholder" errorMessage="This field is required" />
-      </div>
-      <div style={cellStyle}>
-        <span style={labelStyle}>SM</span>
-        <TextInput id="sm-disabled" size="sm" label="Label" initialValue="Disabled value" description="Helper description" disabled />
-      </div>
-    </div>
-  </div>
-)

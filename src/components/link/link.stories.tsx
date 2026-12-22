@@ -1,35 +1,31 @@
-import type { StoryDefault, Story } from '@ladle/react'
-import { Link, type LinkProps } from './link'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Link } from './link'
 
-export default {
-  title: 'Link'
-} satisfies StoryDefault
+const meta = {
+  title: 'Actions/Link',
+  component: Link,
+  args: {
+    children: 'Learn more',
+    href: '#',
+    size: 'md',
+    showLeftIcon: false,
+    showRightIcon: false,
+  },
+  argTypes: {
+    children: { control: 'text', name: 'label' },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl', 'xxl'] },
+  },
+} satisfies Meta<typeof Link>
 
-type Args = Omit<LinkProps, 'children'> & {
-  label: string
-}
+export default meta
+type Story = StoryObj<typeof meta>
 
-export const Adaptive: Story<Args> = ({ label, ...rest }) => (
-  <Link {...rest}>{label}</Link>
-)
+export const Playground: Story = {}
 
-Adaptive.args = {
-  label: 'Learn more',
-  href: '#',
-  size: 'md',
-  showLeftIcon: false,
-  showRightIcon: false,
-}
+const withBothIcons = { showLeftIcon: true, showRightIcon: true }
 
-Adaptive.argTypes = {
-  label: { control: { type: 'text' } },
-  size: { control: { type: 'select' }, options: ['sm', 'md', 'lg', 'xl', 'xxl'] },
-  showLeftIcon: { control: { type: 'boolean' } },
-  showRightIcon: { control: { type: 'boolean' } },
-}
-
-export const Small: Story = () => <Link href="#" size="sm" showLeftIcon showRightIcon>Learn more</Link>
-export const Medium: Story = () => <Link href="#" size="md" showLeftIcon showRightIcon>Learn more</Link>
-export const Large: Story = () => <Link href="#" size="lg" showLeftIcon showRightIcon>Learn more</Link>
-export const ExtraLarge: Story = () => <Link href="#" size="xl" showLeftIcon showRightIcon>Learn more</Link>
-export const ExtraExtraLarge: Story = () => <Link href="#" size="xxl" showLeftIcon showRightIcon>Learn more</Link>
+export const Small: Story = { args: { ...withBothIcons, size: 'sm' } }
+export const Medium: Story = { args: { ...withBothIcons, size: 'md' } }
+export const Large: Story = { args: { ...withBothIcons, size: 'lg' } }
+export const ExtraLarge: Story = { args: { ...withBothIcons, size: 'xl' } }
+export const ExtraExtraLarge: Story = { args: { ...withBothIcons, size: 'xxl' } }

@@ -1,35 +1,32 @@
-import type { StoryDefault, Story } from '@ladle/react'
-import { LinkButton, type LinkButtonProps } from './link-button'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { fn } from 'storybook/test'
+import { LinkButton } from './link-button'
 
-export default {
-  title: 'Link Button'
-} satisfies StoryDefault
+const meta = {
+  title: 'Actions/Link Button',
+  component: LinkButton,
+  args: {
+    children: 'Learn more',
+    size: 'md',
+    showLeftIcon: false,
+    showRightIcon: false,
+    onClick: fn(),
+  },
+  argTypes: {
+    children: { control: 'text', name: 'label' },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl', 'xxl'] },
+  },
+} satisfies Meta<typeof LinkButton>
 
-type Args = Omit<LinkButtonProps, 'children'> & {
-  label: string
-}
+export default meta
+type Story = StoryObj<typeof meta>
 
-export const Adaptive: Story<Args> = ({ label, ...rest }) => (
-  <LinkButton {...rest}>{label}</LinkButton>
-)
+export const Playground: Story = {}
 
-Adaptive.args = {
-  label: 'Learn more',
-  size: 'md',
-  showLeftIcon: false,
-  showRightIcon: false,
-  onClick: () => {},
-}
+const withBothIcons = { showLeftIcon: true, showRightIcon: true }
 
-Adaptive.argTypes = {
-  label: { control: { type: 'text' } },
-  size: { control: { type: 'select' }, options: ['sm', 'md', 'lg', 'xl', 'xxl'] },
-  showLeftIcon: { control: { type: 'boolean' } },
-  showRightIcon: { control: { type: 'boolean' } },
-}
-
-export const Small: Story = () => <LinkButton size="sm" showLeftIcon showRightIcon onClick={() => {}}>Learn more</LinkButton>
-export const Medium: Story = () => <LinkButton size="md" showLeftIcon showRightIcon onClick={() => {}}>Learn more</LinkButton>
-export const Large: Story = () => <LinkButton size="lg" showLeftIcon showRightIcon onClick={() => {}}>Learn more</LinkButton>
-export const ExtraLarge: Story = () => <LinkButton size="xl" showLeftIcon showRightIcon onClick={() => {}}>Learn more</LinkButton>
-export const ExtraExtraLarge: Story = () => <LinkButton size="xxl" showLeftIcon showRightIcon onClick={() => {}}>Learn more</LinkButton>
+export const Small: Story = { args: { ...withBothIcons, size: 'sm' } }
+export const Medium: Story = { args: { ...withBothIcons, size: 'md' } }
+export const Large: Story = { args: { ...withBothIcons, size: 'lg' } }
+export const ExtraLarge: Story = { args: { ...withBothIcons, size: 'xl' } }
+export const ExtraExtraLarge: Story = { args: { ...withBothIcons, size: 'xxl' } }
