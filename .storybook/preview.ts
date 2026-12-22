@@ -9,6 +9,10 @@ const preview: Preview = {
         color: /(background|color)$/i,
       },
     },
+    // Accessibility violations fail story tests (CLI and Storybook UI), not just warn in the panel
+    a11y: {
+      test: 'error',
+    },
   },
   tags: ['autodocs'],
 }

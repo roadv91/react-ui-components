@@ -4,3 +4,5 @@ dist
 CLAUDE.md
 /tokens
 storybook-static
+coverage
+__screenshots__
