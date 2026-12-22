@@ -1,0 +1,79 @@
+// Cell padding per row type, taken from the Figma TableRow variants.
+// Each cell gets its share of the row padding + gaps so the row works with a normal <table>.
+
+.table-row {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--semantic-text-primary);
+
+  > * {
+    padding: 12px 0;
+    vertical-align: middle;
+  }
+
+  > :first-child {
+    padding-left: 8px;
+  }
+
+  > :last-child {
+    padding-right: 8px;
+  }
+
+  &.with-border > * {
+    border-bottom: 1px solid var(--semantic-line-secondary);
+  }
+}
+
+// Label grows to fill the row and truncates. `max-width: 0` lets a table cell shrink below its text width.
+.label {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.index {
+  min-width: 24px;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+.amount {
+  padding-left: 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.action {
+  padding-left: 8px;
+  line-height: 0;
+}
+
+// IconButton's 28px hit area is 4px taller than Figma's 24px icon; pull it in so rows stay 48px
+.delete-button {
+  margin: -2px;
+}
+
+// Type-specific spacing
+.items-cost .action {
+  padding-left: 12px;
+}
+
+.person-share {
+  > * {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  > :first-child {
+    padding-left: 12px;
+  }
+
+  > :last-child {
+    padding-right: 12px;
+  }
+}

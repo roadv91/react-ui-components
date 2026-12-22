@@ -12,6 +12,7 @@ export { LinkButton, type LinkButtonProps } from '@/components/link-button/link-
 export { Menu, type MenuOptions } from '@/components/menu/menu'
 export { NumberInput, type NumberInputProps } from '@/components/number-input/number-input'
 export { PasswordInput, type PasswordInputProps } from '@/components/password-input/password-input'
+export { TableRow, type TableRowProps } from '@/components/table-row/table-row'
 export { TextInput, type TextInputProps } from '@/components/text-input/text-input'
 export { Title, type TitleProps } from '@/components/title/title'
 
