@@ -1,0 +1,33 @@
+.note-card {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding-bottom: 8px;
+  border-radius: 4px;
+  background-color: var(--semantic-bg-white);
+  font-family: 'Open Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.title {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  margin: 0;
+  padding: 0 8px;
+  background-color: var(--semantic-bg-default);
+  color: var(--primitive-white); // Figma uses the white primitive directly; no semantic text-on-primary token exists
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  padding: 0 8px;
+  color: var(--semantic-text-primary);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
