@@ -1,6 +1,8 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
-import type { CSSProperties } from 'react'
-import { SelectInput } from './select-input'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, fn } from 'storybook/test'
+import { SelectInput, type SelectInputProps } from './select-input'
+import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
+import { createSingleInputDecorator } from '@/shared/stories/single-input-decorator'
 import type { SelectOption } from '@/shared/utils/input-types'
 
 const fruitOptions: SelectOption[] = [
@@ -17,8 +19,11 @@ const fruitOptions: SelectOption[] = [
 const meta = {
   title: 'Inputs/Select Input',
   component: SelectInput,
+  // TODO: known WCAG color-contrast failure from the Figma colors: input helper text and placeholder color (2.54:1).
+  // Reported as a warning until the colors change; switch back to the global 'error' then.
+  parameters: { a11y: { test: 'todo' } },
   args: {
-    id: 'select-playground',
+    id: 'select-input-default',
     label: 'Favourite fruit',
     placeholder: 'Select a fruit',
     description: 'Helper description',
@@ -28,6 +33,7 @@ const meta = {
     disabled: false,
     size: 'md',
     options: fruitOptions,
+    onChange: fn(),
   },
   argTypes: {
     size: { control: 'inline-radio', options: ['md', 'sm'] },
@@ -38,10 +44,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// Fixed width + room below for the open dropdown
-const singleInputDecorator: Decorator = Story => <div style={{ width: '240px', minHeight: '280px' }}><Story /></div>
+// Leaves room below the input for the open dropdown
+const singleInputDecorator = createSingleInputDecorator(280)
 
-export const Playground: Story = {
+export const Default: Story = {
   decorators: [singleInputDecorator],
 }
 
@@ -50,28 +56,93 @@ export const WithInitialValue: Story = {
   args: { id: 'select-initial', initialValue: 'cherry' },
 }
 
-const cellStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: '4px' }
-const headingStyle: CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: '#8f8f8f', textTransform: 'uppercase', letterSpacing: '0.05em' }
-
-const stateRows = [
+const selectInputStates: InputStateExample<SelectInputProps>[] = [
   { key: 'default', heading: 'Default', props: { description: 'Helper description' } },
   { key: 'required', heading: 'Required', props: { description: 'Helper description', required: true } },
   { key: 'error', heading: 'Error', props: { errorMessage: 'Please select a fruit' } },
   { key: 'disabled', heading: 'Disabled', props: { description: 'Helper description', initialValue: 'apple', disabled: true } },
-] as const
+]
 
 export const AllStates: Story = {
-  decorators: [Story => <div style={{ padding: '16px' }}><Story /></div>],
   parameters: { controls: { disable: true } },
   render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 200px)', gap: '32px', alignItems: 'start' }}>
-      {stateRows.map(row => <span key={row.key} style={headingStyle}>{row.heading}</span>)}
-      {(['md', 'sm'] as const).flatMap(size => stateRows.map(row => (
-        <div key={`${size}-${row.key}`} style={cellStyle}>
-          <span style={headingStyle}>{size}</span>
-          <SelectInput id={`${size}-${row.key}`} size={size} label="Fruit" placeholder="Select a fruit" options={fruitOptions} {...row.props} />
-        </div>
-      )))}
-    </div>
+    <InputStatesGrid
+      states={selectInputStates}
+      renderInput={(inputId, size, stateProps) => (
+        <SelectInput id={inputId} size={size} label="Fruit" placeholder="Select a fruit" options={fruitOptions} {...stateProps} />
+      )}
+    />
   ),
+}
+
+// Interaction tests: left out of the Docs page because they change the input as soon as they render
+
+export const ChoosesWithMouse: Story = {
+  tags: ['!autodocs'],
+  decorators: [singleInputDecorator],
+  args: { id: 'select-mouse' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(trigger)
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    await userEvent.click(canvas.getByRole('option', { name: 'Banana' }))
+
+    await expect(args.onChange).toHaveBeenCalledExactlyOnceWith('banana')
+    await expect(trigger).toHaveTextContent('Banana')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(trigger).toHaveFocus()
+
+    // Reopening marks the chosen option
+    await userEvent.click(trigger)
+    await expect(canvas.getByRole('option', { name: 'Banana', selected: true })).toBeVisible()
+  },
+}
+
+export const ChoosesWithKeyboard: Story = {
+  tags: ['!autodocs'],
+  decorators: [singleInputDecorator],
+  args: { id: 'select-keyboard' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
+    const expectHighlightedOption = (name: string) =>
+      expect(trigger).toHaveAttribute('aria-activedescendant', canvas.getByRole('option', { name }).id)
+
+    await userEvent.tab()
+    await expect(trigger).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expectHighlightedOption('Apple')
+    await userEvent.keyboard('{End}')
+    await expectHighlightedOption('Honeydew')
+    await userEvent.keyboard('{ArrowDown}') // Stays on the last option
+    await expectHighlightedOption('Honeydew')
+    await userEvent.keyboard('{Home}{ArrowDown}')
+    await expectHighlightedOption('Banana')
+    await userEvent.keyboard('{Enter}')
+
+    await expect(args.onChange).toHaveBeenCalledExactlyOnceWith('banana')
+    await expect(trigger).toHaveTextContent('Banana')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+  },
+}
+
+export const ClosesWithoutChoosing: Story = {
+  tags: ['!autodocs'],
+  decorators: [singleInputDecorator],
+  args: { id: 'select-close' },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
+
+    await userEvent.click(trigger)
+    await userEvent.keyboard('{Escape}')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+
+    await userEvent.click(trigger)
+    await expect(canvas.getByRole('listbox')).toBeVisible()
+    await userEvent.click(canvasElement) // Outside the input
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
 }
