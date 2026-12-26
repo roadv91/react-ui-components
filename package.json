@@ -8,8 +8,6 @@
     "preview": "vite preview",
     "lint": "eslint src",
     "build:tokens": "node scripts/build-tokens.js",
-    "ladle": "ladle serve",
-    "build:ladle": "ladle build",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build"
   },
@@ -37,7 +35,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
-    "@ladle/react": "^5.1.1",
     "@storybook/addon-a11y": "^11.0.7",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
