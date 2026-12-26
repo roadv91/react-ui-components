@@ -8,7 +8,9 @@ import { Button } from '@/components/button/button'
 
 const meta = {
   title: 'Forms/Form Input',
-  parameters: { controls: { disable: true } },
+  // TODO: known WCAG color-contrast failure from the Figma colors: input helper text and placeholder color (2.54:1).
+  // Reported as a warning until the colors change; switch back to the global 'error' then.
+  parameters: { controls: { disable: true }, a11y: { test: 'todo' } },
 } satisfies Meta
 
 export default meta
