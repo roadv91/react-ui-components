@@ -17,6 +17,8 @@ export interface BaseInputWrapperProps {
   inputId: string
   /** Label text rendered above the input and linked to it via `htmlFor`. */
   label?: string
+  /** Hides the label visually but keeps it for screen readers. Use when the design has no visible label. @default false */
+  hideLabel?: boolean
   /** Marks the field as required. Pass to the underlying input as `required` and `aria-required`. @default false */
   required?: boolean
   /** Shows the required asterisk (*) next to the label. Only has effect when `required` is true. @default true */
@@ -34,6 +36,7 @@ export interface BaseInputWrapperProps {
 export const BaseInputWrapper: FC<BaseInputWrapperProps> = ({
   inputId,
   label,
+  hideLabel = false,
   required = false,
   showRequiredIndicator = true,
   description,
@@ -43,7 +46,7 @@ export const BaseInputWrapper: FC<BaseInputWrapperProps> = ({
 }) => (
   <div className={`${styles['wrapper']} ${styles[size]}`}>
     {label && (
-      <label htmlFor={inputId} className={styles['label']}>
+      <label htmlFor={inputId} className={hideLabel ? `${styles['label']} ${styles['hidden-label']}` : styles['label']}>
         {label}
         {required && showRequiredIndicator && (
           <span className={styles['required']} aria-hidden="true">*</span>

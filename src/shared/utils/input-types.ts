@@ -21,6 +21,8 @@ export interface FormFieldBaseProps {
   onChange?: (value: string) => void
   /** Label text rendered above the input and linked to it via `htmlFor`. */
   label?: string
+  /** Hides the label visually but keeps it for screen readers. Use when the design has no visible label. @default false */
+  hideLabel?: boolean
   /** Shows the required asterisk (*) next to the label. Only has effect when `required` is true. @default true */
   showRequiredIndicator?: boolean
   /** Helper text shown below the input. Hidden when `errorMessage` is set. */

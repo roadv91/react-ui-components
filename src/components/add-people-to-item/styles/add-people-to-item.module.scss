@@ -1,0 +1,59 @@
+.add-people-to-item {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font-family: 'Open Sans', sans-serif;
+  line-height: 1.5;
+  color: var(--semantic-text-primary);
+
+  &.with-border {
+    border-bottom: 1px solid var(--semantic-line-secondary);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.item-details {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+// Wraps to two lines, then truncates (as on the Step 3 screens)
+.item-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.item-price {
+  font-size: 12px;
+}
+
+.people-select {
+  min-width: 80px;
+  max-width: 150px;
+  flex: 1;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

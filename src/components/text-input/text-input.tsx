@@ -14,6 +14,7 @@ export const TextInput: FC<TextInputProps> = ({
   className,
   disabled = false,
   label,
+  hideLabel,
   required = false,
   showRequiredIndicator = true,
   description,
@@ -28,6 +29,7 @@ export const TextInput: FC<TextInputProps> = ({
     <BaseInputWrapper
       inputId={id}
       label={label}
+      hideLabel={hideLabel}
       required={required}
       showRequiredIndicator={showRequiredIndicator}
       description={description}

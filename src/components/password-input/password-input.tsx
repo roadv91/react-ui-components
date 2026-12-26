@@ -19,6 +19,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   className,
   disabled = false,
   label,
+  hideLabel,
   required = false,
   showRequiredIndicator = true,
   description,
@@ -42,6 +43,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
     <BaseInputWrapper
       inputId={id}
       label={label}
+      hideLabel={hideLabel}
       required={required}
       showRequiredIndicator={showRequiredIndicator}
       description={description}
