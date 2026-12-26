@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import type { BaseInputProps } from '@/shared/utils/input-types'
 import { BaseInputWrapper, getAriaDescribedBy } from '@/shared/features/base-input-wrapper/base-input-wrapper'
 import { useInputState } from '@/shared/hooks/use-input-state'
+import { trimDecimals } from '@/shared/utils/trim-decimals'
 import styles from './styles/number-input.module.scss'
 
 export interface NumberInputProps extends BaseInputProps {
@@ -52,16 +53,7 @@ export const NumberInput: FC<NumberInputProps> = ({
   const handleChange = (newValue: string) => {
     if (!allowNegative) newValue = newValue.replace(/^-+/, '')
     if (newValue !== '' && !newValue.startsWith('-')) showingLeadingMinus.current = false
-    if (maxDecimals !== undefined) {
-      const dotIndex = newValue.indexOf('.')
-      if (dotIndex !== -1) {
-        if (maxDecimals === 0) {
-          newValue = newValue.slice(0, dotIndex)
-        } else if (newValue.length - dotIndex - 1 > maxDecimals) {
-          newValue = newValue.slice(0, dotIndex + maxDecimals + 1)
-        }
-      }
-    }
+    if (maxDecimals !== undefined) newValue = trimDecimals(newValue, maxDecimals)
     updateValue(newValue)
   }
 
