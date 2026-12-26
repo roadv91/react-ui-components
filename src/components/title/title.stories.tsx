@@ -1,34 +1,31 @@
-import type { StoryDefault, Story } from '@ladle/react'
-import { Title, type TitleProps } from './title'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Title } from './title'
 
-export default {
-  title: 'Title'
-} satisfies StoryDefault
-
-export const Adaptive: Story<TitleProps> = (props) => <Title {...props} />
-
-Adaptive.args = {
-  title: 'Page Title',
-  description: 'This is a supporting description for the title.',
-  level: 'h1',
-  align: 'center',
-}
-
-Adaptive.argTypes = {
-  level: { 
-    control: { type: 'select' }, options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
-    description: 'This prop will not change the size of the title. It is meant for semantic purposes.'
+const meta = {
+  title: 'Typography/Title',
+  component: Title,
+  args: {
+    title: 'Page Title',
+    description: 'This is a supporting description for the title.',
+    level: 'h1',
+    align: 'center',
   },
-  align: { control: { type: 'select' }, options: ['left', 'center'] },
-  descriptionAlign: { control: { type: 'select' }, options: ['left', 'center'] },
-}
+  argTypes: {
+    level: {
+      control: 'select',
+      options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+      description: 'This prop will not change the size of the title. It is meant for semantic purposes.',
+    },
+    align: { control: 'inline-radio', options: ['left', 'center'] },
+    descriptionAlign: { control: 'inline-radio', options: ['left', 'center'] },
+  },
+} satisfies Meta<typeof Title>
 
-const sampleProps = {
-  title: 'Page Title',
-  description: 'This is a supporting description for the title.',
-}
+export default meta
+type Story = StoryObj<typeof meta>
 
-export const BothCenter: Story = () => <Title {...sampleProps} align="center" />
-export const BothLeft: Story = () => <Title {...sampleProps} align="left" />
-export const TitleCenterDescriptionLeft: Story = () => <Title {...sampleProps} align="center" descriptionAlign="left" />
-export const TitleLeftDescriptionCenter: Story = () => <Title {...sampleProps} align="left" descriptionAlign="center" />
+export const Default: Story = {}
+export const BothCenter: Story = { args: { align: 'center' } }
+export const BothLeft: Story = { args: { align: 'left' } }
+export const TitleCenterDescriptionLeft: Story = { args: { align: 'center', descriptionAlign: 'left' } }
+export const TitleLeftDescriptionCenter: Story = { args: { align: 'left', descriptionAlign: 'center' } }
