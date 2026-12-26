@@ -18,7 +18,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 
 export const HomeOnly: Story = {
   args: { showBack: false },
@@ -26,15 +26,4 @@ export const HomeOnly: Story = {
 
 export const BackOnly: Story = {
   args: { showHome: false },
-}
-
-export const AllVariants: Story = {
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <Header />
-      <Header showBack={false} />
-      <Header showHome={false} />
-    </div>
-  ),
 }
