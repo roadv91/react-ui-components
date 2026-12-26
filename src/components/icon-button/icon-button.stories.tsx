@@ -23,7 +23,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 
 export const Destructive: Story = {
   args: { icon: 'Trash', label: 'Delete item', size: 'sm', variant: 'destructive' },
