@@ -17,7 +17,7 @@ interface InputStatesGridProps<InputProps> {
 
 const inputSizes: InputSize[] = ['md', 'sm']
 const cellStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: '4px' }
-const headingStyle: CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: '#8f8f8f', textTransform: 'uppercase', letterSpacing: '0.05em' }
+const headingStyle: CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: 'var(--primitive-grey-800)', textTransform: 'uppercase', letterSpacing: '0.05em' }
 
 /**
  * Story-only helper: a grid of every state (columns) × size (rows) for an input component.

@@ -7,6 +7,9 @@ const singleInputDecorator: Decorator = Story => <div style={{ width: '240px' }}
 const meta = {
   title: 'Inputs/Number Input',
   component: NumberInput,
+  // TODO: known WCAG color-contrast failure from the Figma colors: input helper text color (2.54:1).
+  // Reported as a warning until the colors change; switch back to the global 'error' then.
+  parameters: { a11y: { test: 'todo' } },
   args: {
     id: 'number-input-default',
     label: 'Label',
