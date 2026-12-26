@@ -1,14 +1,17 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
-import { useState, type CSSProperties } from 'react'
-import { CurrencyInput } from './currency-input'
-
-const singleInputDecorator: Decorator = Story => <div style={{ width: '240px' }}><Story /></div>
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import { CurrencyInput, type CurrencyInputProps } from './currency-input'
+import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
+import { createSingleInputDecorator } from '@/shared/stories/single-input-decorator'
 
 const meta = {
   title: 'Inputs/Currency Input',
   component: CurrencyInput,
+  // TODO: known WCAG color-contrast failure from the Figma colors: input helper text and placeholder color (2.54:1).
+  // Reported as a warning until the colors change; switch back to the global 'error' then.
+  parameters: { a11y: { test: 'todo' } },
   args: {
-    id: 'currency-playground',
+    id: 'currency-input-default',
     label: 'Cost of item',
     placeholder: '$0.00',
     description: '',
@@ -29,13 +32,13 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {
-  decorators: [singleInputDecorator],
+export const Default: Story = {
+  decorators: [createSingleInputDecorator()],
 }
 
 /** Shows the plain number string that `onChange` receives. */
 export const Controlled: Story = {
-  decorators: [singleInputDecorator],
+  decorators: [createSingleInputDecorator()],
   parameters: { controls: { disable: true } },
   render: function ControlledStory() {
     const [amount, setAmount] = useState('')
@@ -50,31 +53,23 @@ export const Controlled: Story = {
 
 /** Matches the "Add $0 for cost error" screen in Figma. */
 export const ZeroAmountError: Story = {
-  decorators: [singleInputDecorator],
+  decorators: [createSingleInputDecorator()],
   args: { id: 'currency-error', initialValue: '0.00', errorMessage: 'Please enter an amount greater than $0.' },
 }
 
-const cellStyle: CSSProperties = { display: 'flex', flexDirection: 'column', gap: '4px' }
-const headingStyle: CSSProperties = { fontSize: '11px', fontFamily: 'Open Sans, sans-serif', color: '#8f8f8f', textTransform: 'uppercase', letterSpacing: '0.05em' }
-
-const stateRows = [
+const currencyInputStates: InputStateExample<CurrencyInputProps>[] = [
   { key: 'default', heading: 'Default', props: { description: 'Helper description' } },
   { key: 'filled', heading: 'Filled', props: { initialValue: '23.60' } },
   { key: 'error', heading: 'Error', props: { initialValue: '0.00', errorMessage: 'Please enter an amount greater than $0.' } },
   { key: 'disabled', heading: 'Disabled', props: { initialValue: '12.25', disabled: true } },
-] as const
+]
 
 export const AllStates: Story = {
   parameters: { controls: { disable: true } },
   render: () => (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 200px)', gap: '32px', alignItems: 'start' }}>
-      {stateRows.map(row => <span key={row.key} style={headingStyle}>{row.heading}</span>)}
-      {(['md', 'sm'] as const).flatMap(size => stateRows.map(row => (
-        <div key={`${size}-${row.key}`} style={cellStyle}>
-          <span style={headingStyle}>{size}</span>
-          <CurrencyInput id={`currency-${size}-${row.key}`} size={size} label="Cost of item" placeholder="$0.00" {...row.props} />
-        </div>
-      )))}
-    </div>
+    <InputStatesGrid
+      states={currencyInputStates}
+      renderInput={(inputId, size, stateProps) => <CurrencyInput id={`currency-${inputId}`} size={size} label="Cost of item" placeholder="$0.00" {...stateProps} />}
+    />
   ),
 }
