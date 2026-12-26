@@ -1,50 +1,95 @@
-import type { StoryDefault, Story } from '@ladle/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect } from 'storybook/test'
 import { Alert, type AlertProps } from './alert'
+import { getViewportStorySettings, type TestViewport } from '@/shared/stories/viewport-story-settings'
 
-export default {
-  title: 'Alert'
-} satisfies StoryDefault
-
-type Args = Omit<AlertProps, 'link'> & {
+/** Story controls flatten the `link` object into two text fields. */
+type AlertStoryArgs = Omit<AlertProps, 'link'> & {
   linkText?: string
   linkHref?: string
 }
 
-export const Adaptive: Story<Args> = ({ linkText, linkHref, ...rest }) => (
-  <div style={{ width: '400px' }}>
-    <Alert
-      {...rest}
-      link={linkText && linkHref ? { children: linkText, href: linkHref } : undefined}
-    />
-  </div>
-)
+const meta = {
+  title: 'Feedback/Alert',
+  component: Alert,
+  // TODO: known WCAG color-contrast failure from the Figma colors: Link color on the alert backgrounds (3.87 to 4.4:1).
+  // Reported as a warning until the colors change; switch back to the global 'error' then.
+  parameters: { a11y: { test: 'todo' } },
+  args: {
+    type: 'info',
+    title: 'Title',
+    description: 'The description text goes here',
+    showDismiss: true,
+    linkText: 'Link',
+    linkHref: '#',
+  },
+  argTypes: {
+    type: { control: 'select', options: ['info', 'warning', 'error', 'success'] },
+    linkText: { control: 'text' },
+    linkHref: { control: 'text' },
+  },
+  render: ({ linkText, linkHref, ...alertProps }) => (
+    <div style={{ maxWidth: '400px' }}>
+      <Alert {...alertProps} link={linkText && linkHref ? { children: linkText, href: linkHref } : undefined} />
+    </div>
+  ),
+} satisfies Meta<AlertStoryArgs>
 
-Adaptive.args = {
-  type: 'info',
-  title: 'Title',
-  description: 'The description text goes here',
-  showDismiss: false,
-  linkText: 'Link',
-  linkHref: '#',
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const WithDismissAndLink: Story = {}
+
+export const NoDismiss: Story = {
+  args: { showDismiss: false },
 }
 
-Adaptive.argTypes = {
-  type: { control: { type: 'select' }, options: ['info', 'warning', 'error', 'success'] },
-  title: { control: { type: 'text' } },
-  description: { control: { type: 'text' } },
-  showDismiss: { control: { type: 'boolean' } },
-  linkText: { control: { type: 'text' } },
-  linkHref: { control: { type: 'text' } },
+export const NoLink: Story = {
+  args: { linkText: '' },
 }
 
-const types = ['info', 'warning', 'error', 'success'] as const
-const link = { children: 'Link', href: '#' }
+export const NoDismissOrLink: Story = {
+  args: { showDismiss: false, linkText: '' },
+}
 
-export const AllVariations: Story = () => (
-  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', padding: '16px' }}>
-    {types.map(type => <Alert key={type} type={type} title="Title" description="Description" link={link} showDismiss />)}
-    {types.map(type => <Alert key={type} type={type} title="Title" description="Description" link={link} />)}
-    {types.map(type => <Alert key={type} type={type} title="Title" description="Description" showDismiss />)}
-    {types.map(type => <Alert key={type} type={type} title="Title" description="Description" />)}
-  </div>
-)
+interface ExpectedFontSizes {
+  title: string
+  description: string
+  inlineLink: string
+  rightLink: string
+}
+
+/** Builds a story that renders both link layouts at a fixed viewport and checks their font sizes. */
+const createViewportStory = (viewport: TestViewport, expectedFontSizes: ExpectedFontSizes): Story => ({
+  ...getViewportStorySettings(viewport),
+  render: () => (
+    <div style={{ display: 'grid', gap: '16px', maxWidth: '400px' }}>
+      <Alert type="info" title="Title" description="Description" link={{ children: 'Inline link', href: '#' }} showDismiss />
+      <Alert type="info" title="Title" description="Description" link={{ children: 'Right link', href: '#' }} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const title of canvas.getAllByText('Title')) {
+      await expect(title).toHaveStyle({ fontSize: expectedFontSizes.title })
+    }
+    for (const description of canvas.getAllByText('Description')) {
+      await expect(description).toHaveStyle({ fontSize: expectedFontSizes.description })
+    }
+    await expect(canvas.getByRole('link', { name: 'Inline link' })).toHaveStyle({ fontSize: expectedFontSizes.inlineLink })
+    await expect(canvas.getByRole('link', { name: 'Right link' })).toHaveStyle({ fontSize: expectedFontSizes.rightLink })
+  },
+})
+
+export const Mobile: Story = createViewportStory('mobile1', {
+  title: '14px',
+  description: '12px',
+  inlineLink: '12px',
+  rightLink: '14px',
+})
+
+export const Desktop: Story = createViewportStory('desktop', {
+  title: '16px',
+  description: '14px',
+  inlineLink: '14px',
+  rightLink: '16px',
+})
