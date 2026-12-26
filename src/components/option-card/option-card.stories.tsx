@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+import { expect } from 'storybook/test'
 import { OptionCard } from './option-card'
 import { iconComponentsMap } from '@/components/icon/features/icon-components-map'
+import { getViewportStorySettings, type TestViewport } from '@/shared/stories/viewport-story-settings'
 
 const meta = {
   title: 'Inputs/Option Card',
   component: OptionCard,
   decorators: [Story => <div style={{ maxWidth: '480px', padding: '16px', backgroundColor: 'var(--semantic-page-bg)' }}><Story /></div>],
   args: {
-    name: 'playground',
+    name: 'option-card-default',
     value: 'card',
     title: 'Card Title',
     description: 'Card Description - placeholder text',
@@ -24,7 +26,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Playground: Story = {}
+export const Default: Story = {}
 
 export const Selected: Story = {
   args: { name: 'selected', defaultChecked: true },
@@ -62,3 +64,35 @@ export const SplitMethodGroup: Story = {
     )
   },
 }
+
+/** Interaction test. Left out of the Docs page because it changes the selection as soon as it renders. */
+export const SelectsOneCardAtATime: Story = {
+  ...SplitMethodGroup,
+  tags: ['!autodocs'],
+  play: async ({ canvas, userEvent }) => {
+    const evenSplit = canvas.getByRole('radio', { name: /Even Split/ })
+    const splitByItem = canvas.getByRole('radio', { name: /Split by Item/ })
+    await expect(evenSplit).toHaveAccessibleDescription('Divide equally among everyone')
+
+    await userEvent.click(canvas.getByText('Even Split')) // The whole card is clickable, not just the hidden radio
+    await expect(evenSplit).toBeChecked()
+
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(splitByItem).toHaveFocus()
+    await expect(splitByItem).toBeChecked()
+    await expect(evenSplit).not.toBeChecked()
+  },
+}
+
+/** Builds a story that renders one card at a fixed viewport and checks how wide its content can grow. */
+const createViewportStory = (viewport: TestViewport, expectedContentMaxWidth: string): Story => ({
+  ...getViewportStorySettings(viewport),
+  args: { name: `option-card-${viewport}` },
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText(args.title).parentElement).toHaveStyle({ maxWidth: expectedContentMaxWidth })
+  },
+})
+
+export const Mobile: Story = createViewportStory('mobile1', '260px')
+
+export const Desktop: Story = createViewportStory('desktop', '400px')
