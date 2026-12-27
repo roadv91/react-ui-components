@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { expect, fn } from 'storybook/test'
 import { MultiSelectInput } from './multi-select-input'
 import type { SelectOption } from '@/shared/utils/input-types'
+import { getHighlightedOption } from '@/shared/stories/get-highlighted-option'
 import { createSingleInputDecorator } from '@/shared/stories/single-input-decorator'
 
 const peopleOptions: SelectOption[] = ['Joshua', 'Nathaniel', 'Michael', 'Gemmalee', 'Connie', 'Nandini', 'Caroline'].map(name => ({
@@ -83,21 +84,134 @@ export const TogglesWithMouse: Story = {
   },
 }
 
-export const TogglesWithKeyboard: Story = {
+export const OpensWithKeyboard: Story = {
   tags: ['!autodocs'],
-  args: { id: 'multi-select-keyboard' },
+  args: { id: 'multi-select-keyboard-open' },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: 'People' })
+    await userEvent.tab()
+    await expect(trigger).toHaveFocus()
 
+    for (const key of ['{Enter}', '[Space]', '{ArrowDown}', '{ArrowUp}']) {
+      await userEvent.keyboard(key)
+      await expect(canvas.getByRole('listbox')).toBeVisible()
+      await expect(getHighlightedOption(trigger)).toHaveTextContent('Joshua')
+      await userEvent.keyboard('{Escape}')
+    }
+
+    // These keys only work while the list is open
+    await userEvent.keyboard('{Home}{End}{Escape}')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
+}
+
+export const MovesHighlightWithKeyboard: Story = {
+  tags: ['!autodocs'],
+  args: { id: 'multi-select-keyboard-move' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'People' })
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+
+    const steps = [
+      { key: '{ArrowDown}', highlightedOption: 'Nathaniel' },
+      { key: '{ArrowDown}', highlightedOption: 'Michael' },
+      { key: '{ArrowUp}', highlightedOption: 'Nathaniel' },
+      { key: '{End}', highlightedOption: 'Caroline' },
+      { key: '{ArrowDown}', highlightedOption: 'Caroline' }, // Stops at the last option
+      { key: '{Home}', highlightedOption: 'Joshua' },
+      { key: '{ArrowUp}', highlightedOption: 'Joshua' }, // Stops at the first option
+    ]
+    for (const { key, highlightedOption } of steps) {
+      await userEvent.keyboard(key)
+      await expect(getHighlightedOption(trigger)).toHaveTextContent(highlightedOption)
+    }
+
+    // Moving the highlight doesn't select anything
+    await expect(trigger).toHaveFocus()
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
+}
+
+export const TogglesWithKeyboard: Story = {
+  tags: ['!autodocs'],
+  args: { id: 'multi-select-keyboard-toggle' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'People' })
     await userEvent.tab()
     await userEvent.keyboard('{Enter}') // Opens the list with the first option highlighted
-    await userEvent.keyboard('{Enter}{ArrowDown}{Enter}')
 
+    await userEvent.keyboard('{Enter}')
+    await expect(args.onChange).toHaveBeenLastCalledWith(['joshua'])
+    await userEvent.keyboard('{ArrowDown}[Space]')
     await expect(args.onChange).toHaveBeenLastCalledWith(['joshua', 'nathaniel'])
-    await expect(canvas.getByRole('listbox')).toBeVisible()
 
-    await userEvent.keyboard('{Escape}')
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    // The same keys unselect, and the list stays open throughout
+    await userEvent.keyboard('[Space]')
+    await expect(args.onChange).toHaveBeenLastCalledWith(['joshua'])
+    await userEvent.keyboard('{ArrowUp}{Enter}')
+    await expect(args.onChange).toHaveBeenLastCalledWith([])
+
+    await expect(args.onChange).toHaveBeenCalledTimes(4)
+    await expect(canvas.getByRole('listbox')).toBeVisible()
     await expect(trigger).toHaveFocus()
+  },
+}
+
+export const KeepsSelectionWhenClosed: Story = {
+  tags: ['!autodocs'],
+  args: { id: 'multi-select-keep', initialValue: ['michael'] },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'People' })
+
+    // Opens on the first selected option
+    await userEvent.click(trigger)
+    await expect(getHighlightedOption(trigger)).toHaveTextContent('Michael')
+    await userEvent.click(canvasElement) // Outside the input
+
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(trigger).toHaveTextContent('Select people, 1 selected')
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
+}
+
+export const ClosesWithoutSelecting: Story = {
+  tags: ['!autodocs'],
+  args: { id: 'multi-select-close' },
+  play: async ({ args, canvas, canvasElement, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'People' })
+
+    /** Opens the list and highlights an option, so closing could select it by mistake. */
+    const openAndHighlightOption = async () => {
+      await userEvent.click(trigger)
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(getHighlightedOption(trigger)).toHaveTextContent('Nathaniel')
+      await expect(canvas.queryByRole('option', { selected: true })).not.toBeInTheDocument()
+    }
+    const expectClosedWithoutValue = async () => {
+      await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+      await expect(canvas.getByText('Select people')).toBeVisible()
+      await expect(trigger).toHaveTextContent(/^Select people$/) // No "1 selected" after it
+      await expect(args.onChange).not.toHaveBeenCalled()
+    }
+
+    await openAndHighlightOption()
+    await userEvent.keyboard('{Escape}')
+    await expectClosedWithoutValue()
+    await expect(trigger).toHaveFocus()
+
+    await openAndHighlightOption()
+    await userEvent.tab()
+    await expectClosedWithoutValue()
+    await expect(trigger).not.toHaveFocus()
+
+    await openAndHighlightOption()
+    await userEvent.click(canvasElement) // Outside the input
+    await expectClosedWithoutValue()
+
+    // Reopening confirms nothing was selected
+    await userEvent.click(trigger)
+    await expect(canvas.queryByRole('option', { selected: true })).not.toBeInTheDocument()
   },
 }
