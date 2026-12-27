@@ -1,8 +1,7 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NumberInput, type NumberInputProps } from './number-input'
 import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
-
-const singleInputDecorator: Decorator = Story => <div style={{ width: '240px' }}><Story /></div>
+import { createSingleInputDecorator } from '@/shared/stories/single-input-decorator'
 
 const meta = {
   title: 'Inputs/Number Input',
@@ -33,7 +32,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
-  decorators: [singleInputDecorator],
+  decorators: [createSingleInputDecorator()],
 }
 
 const numberInputStates: InputStateExample<NumberInputProps>[] = [

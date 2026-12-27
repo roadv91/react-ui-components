@@ -6,8 +6,11 @@ export interface SelectOption {
   value: string
 }
 
-/** Base props shared by all input components. Extends HTML input attributes — pass any valid HTML input prop. */
-export interface BaseInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'size' | 'type' | 'value'> {
+/**
+ * Visual and form-field props shared by all input-like components (text inputs, select, etc.).
+ * Components that render a native <input> should extend BaseInputProps instead, which adds HTML input attributes on top.
+ */
+export interface FormFieldBaseProps {
   /** ID of the input element — links the label via `htmlFor` and wires up description/error accessibility. */
   id: string
   /** Controls the input value. If provided, the consumer manages state — `onChange` must also be provided, otherwise the input will be read-only. */
@@ -26,4 +29,16 @@ export interface BaseInputProps extends Omit<React.InputHTMLAttributes<HTMLInput
   errorMessage?: string
   /** Controls the visual size of the input. @default 'md' */
   size?: InputSize
+  /** Disables the input. */
+  disabled?: boolean
+  /** Marks the input as required (HTML attribute + ARIA). */
+  required?: boolean
+  /** Additional class name(s) to apply to the input element. */
+  className?: string
 }
+
+/**
+ * Base props for components backed by a native <input> element.
+ * Extends FormFieldBaseProps and passes through any additional HTML input attribute.
+ */
+export interface BaseInputProps extends FormFieldBaseProps, Omit<React.InputHTMLAttributes<HTMLInputElement>, 'id' | 'onChange' | 'size' | 'type' | 'value'> {}
