@@ -77,6 +77,10 @@ export const AllStates: Story = {
 
 // Interaction tests: left out of the Docs page because they change the input as soon as they render
 
+/** The option the arrow keys are on. Focus stays on the trigger, which points to the option by id. */
+const getHighlightedOption = (trigger: HTMLElement) =>
+  document.getElementById(trigger.getAttribute('aria-activedescendant') ?? '')
+
 export const ChoosesWithMouse: Story = {
   tags: ['!autodocs'],
   decorators: [singleInputDecorator],
@@ -100,30 +104,82 @@ export const ChoosesWithMouse: Story = {
   },
 }
 
+export const OpensWithKeyboard: Story = {
+  tags: ['!autodocs'],
+  decorators: [singleInputDecorator],
+  args: { id: 'select-keyboard-open' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
+    await userEvent.tab()
+    await expect(trigger).toHaveFocus()
+
+    for (const key of ['{Enter}', '[Space]', '{ArrowDown}', '{ArrowUp}']) {
+      await userEvent.keyboard(key)
+      await expect(canvas.getByRole('listbox')).toBeVisible()
+      await expect(getHighlightedOption(trigger)).toHaveTextContent('Apple')
+      await userEvent.keyboard('{Escape}')
+    }
+
+    // These keys only work while the list is open
+    await userEvent.keyboard('{Home}{End}{Escape}')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
+}
+
+export const MovesHighlightWithKeyboard: Story = {
+  tags: ['!autodocs'],
+  decorators: [singleInputDecorator],
+  args: { id: 'select-keyboard-move' },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
+    await userEvent.tab()
+    await userEvent.keyboard('{Enter}')
+
+    const steps = [
+      { key: '{ArrowDown}', highlightedOption: 'Banana' },
+      { key: '{ArrowDown}', highlightedOption: 'Cherry' },
+      { key: '{ArrowUp}', highlightedOption: 'Banana' },
+      { key: '{End}', highlightedOption: 'Honeydew' },
+      { key: '{ArrowDown}', highlightedOption: 'Honeydew' }, // Stops at the last option
+      { key: '{Home}', highlightedOption: 'Apple' },
+      { key: '{ArrowUp}', highlightedOption: 'Apple' }, // Stops at the first option
+    ]
+    for (const { key, highlightedOption } of steps) {
+      await userEvent.keyboard(key)
+      await expect(getHighlightedOption(trigger)).toHaveTextContent(highlightedOption)
+    }
+
+    // Moving the highlight doesn't choose anything
+    await expect(trigger).toHaveFocus()
+    await expect(args.onChange).not.toHaveBeenCalled()
+  },
+}
+
 export const ChoosesWithKeyboard: Story = {
   tags: ['!autodocs'],
   decorators: [singleInputDecorator],
-  args: { id: 'select-keyboard' },
+  args: { id: 'select-keyboard-choose' },
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
-    const expectHighlightedOption = (name: string) =>
-      expect(trigger).toHaveAttribute('aria-activedescendant', canvas.getByRole('option', { name }).id)
-
     await userEvent.tab()
-    await expect(trigger).toHaveFocus()
-    await userEvent.keyboard('{ArrowDown}')
-    await expectHighlightedOption('Apple')
-    await userEvent.keyboard('{End}')
-    await expectHighlightedOption('Honeydew')
-    await userEvent.keyboard('{ArrowDown}') // Stays on the last option
-    await expectHighlightedOption('Honeydew')
-    await userEvent.keyboard('{Home}{ArrowDown}')
-    await expectHighlightedOption('Banana')
-    await userEvent.keyboard('{Enter}')
 
-    await expect(args.onChange).toHaveBeenCalledExactlyOnceWith('banana')
+    await userEvent.keyboard('{Enter}{ArrowDown}{Enter}')
+    await expect(args.onChange).toHaveBeenLastCalledWith('banana')
     await expect(trigger).toHaveTextContent('Banana')
     await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(trigger).toHaveFocus()
+
+    // Reopening starts from the chosen option
+    await userEvent.keyboard('[Space]')
+    await expect(getHighlightedOption(trigger)).toHaveTextContent('Banana')
+    await userEvent.keyboard('{ArrowDown}[Space]')
+    await expect(args.onChange).toHaveBeenLastCalledWith('cherry')
+    await expect(trigger).toHaveTextContent('Cherry')
+    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expect(trigger).toHaveFocus()
+
+    await expect(args.onChange).toHaveBeenCalledTimes(2)
   },
 }
 
@@ -134,15 +190,36 @@ export const ClosesWithoutChoosing: Story = {
   play: async ({ args, canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('combobox', { name: 'Favourite fruit' })
 
-    await userEvent.click(trigger)
+    /** Opens the list and highlights an option, so closing could choose it by mistake. */
+    const openAndHighlightOption = async () => {
+      await userEvent.click(trigger)
+      await userEvent.keyboard('{ArrowDown}')
+      await expect(getHighlightedOption(trigger)).toHaveTextContent('Banana')
+      await expect(canvas.queryByRole('option', { selected: true })).not.toBeInTheDocument()
+    }
+    const expectClosedWithoutValue = async () => {
+      await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+      await expect(canvas.getByText('Select a fruit')).toBeVisible()
+      await expect(trigger).toHaveTextContent(/^Select a fruit$/)
+      await expect(args.onChange).not.toHaveBeenCalled()
+    }
+
+    await openAndHighlightOption()
     await userEvent.keyboard('{Escape}')
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expectClosedWithoutValue()
+    await expect(trigger).toHaveFocus()
 
-    await userEvent.click(trigger)
-    await expect(canvas.getByRole('listbox')).toBeVisible()
+    await openAndHighlightOption()
+    await userEvent.tab()
+    await expectClosedWithoutValue()
+    await expect(trigger).not.toHaveFocus()
+
+    await openAndHighlightOption()
     await userEvent.click(canvasElement) // Outside the input
-    await expect(canvas.queryByRole('listbox')).not.toBeInTheDocument()
+    await expectClosedWithoutValue()
 
-    await expect(args.onChange).not.toHaveBeenCalled()
+    // Reopening confirms nothing was selected
+    await userEvent.click(trigger)
+    await expect(canvas.queryByRole('option', { selected: true })).not.toBeInTheDocument()
   },
 }
