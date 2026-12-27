@@ -5,7 +5,7 @@ import { useInputState } from './use-input-state'
 describe('useInputState', () => {
   it('manages its own value when uncontrolled', () => {
     const handleChange = vi.fn()
-    const { result } = renderHook(() => useInputState(undefined, 'apple', handleChange))
+    const { result } = renderHook(() => useInputState<string>(undefined, 'apple', handleChange))
     expect(result.current.currentValue).toBe('apple')
 
     act(() => result.current.handleChange('banana'))
@@ -30,5 +30,13 @@ describe('useInputState', () => {
     const { result } = renderHook(() => useInputState('', 'ignored'))
 
     expect(result.current.currentValue).toBe('')
+  })
+
+  it('supports array values', () => {
+    const { result } = renderHook(() => useInputState<string[]>(undefined, ['apple']))
+
+    act(() => result.current.handleChange(['apple', 'banana']))
+
+    expect(result.current.currentValue).toEqual(['apple', 'banana'])
   })
 })

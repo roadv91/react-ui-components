@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn } from 'storybook/test'
 import { SelectInput, type SelectInputProps } from './select-input'
 import { InputStatesGrid, type InputStateExample } from '@/shared/stories/input-states-grid'
+import { getHighlightedOption } from '@/shared/stories/get-highlighted-option'
 import { createSingleInputDecorator } from '@/shared/stories/single-input-decorator'
 import type { SelectOption } from '@/shared/utils/input-types'
 
@@ -76,10 +77,6 @@ export const AllStates: Story = {
 }
 
 // Interaction tests: left out of the Docs page because they change the input as soon as they render
-
-/** The option the arrow keys are on. Focus stays on the trigger, which points to the option by id. */
-const getHighlightedOption = (trigger: HTMLElement) =>
-  document.getElementById(trigger.getAttribute('aria-activedescendant') ?? '')
 
 export const ChoosesWithMouse: Story = {
   tags: ['!autodocs'],
