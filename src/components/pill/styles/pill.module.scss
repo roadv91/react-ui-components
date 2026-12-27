@@ -1,0 +1,73 @@
+.pill {
+  position: relative; // Anchors the tooltip
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 11px; // With the 18px label and 1px borders, gives Figma's 24px height (sides: Figma's 12px minus the border)
+  border: 1px solid var(--semantic-pill-neutral-border);
+  border-radius: 12px;
+  background-color: var(--semantic-pill-neutral-bg);
+  color: var(--semantic-pill-neutral-text);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+
+  // Figma uses less padding on the right when the dismiss button is shown
+  &:has(.dismiss) {
+    padding-right: 9px;
+  }
+}
+
+.label {
+  overflow: hidden;
+  line-height: 1.5; // Tall enough that `overflow: hidden` doesn't cut off letters like "g" and "y"
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--semantic-button-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+// Matches the pill's width and wraps, so it can't overflow the sides of the screen.
+// Touches the pill so the pointer can move onto it without it closing (WCAG 1.4.13).
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: -1px; // Lines up with the outside of the pill's border
+  left: -1px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background-color: var(--semantic-pill-neutral-text);
+  color: var(--semantic-pill-neutral-bg);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+// The icon is 12px, but the button's hit area is 24×24px (WCAG 2.5.8).
+// Negative margins stop the larger hit area from growing the pill.
+.dismiss {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: -6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--semantic-button-focus-ring);
+    outline-offset: -2px;
+  }
+}
